@@ -379,6 +379,25 @@
                 Pakai <strong>Buat Suara AI</strong> agar suara ekspresif (Kore, Sulafat, Zephyr, dll.) otomatis disinkronkan ke durasi slide dan <strong>langsung menyatu di file MP4</strong>. Wajib sudah sambungkan Gemini API Key di pojok kanan atas.
               </p>
             </div>
+
+            <!-- Main Generate Buttons -->
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+              <button id="autoComposeBtn" type="button"
+                class="flex-1 py-3 px-4 rounded-xl bg-amberwarm hover:bg-[#f0b76d] active:scale-[0.99] text-obsidian font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-amberwarm/20">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span id="composeBtnText">Siapkan Kata &amp; Latar</span>
+              </button>
+              <button id="autoNewBgBtn" type="button"
+                class="py-3 px-4 rounded-xl bg-surface2 hover:bg-[#252c3d] border border-line text-cream font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="image-plus" class="w-4 h-4 text-amberwarm"></i>
+                Latar Baru
+              </button>
+              <button id="autoNewTextBtn" type="button"
+                class="py-3 px-4 rounded-xl bg-surface2 hover:bg-[#252c3d] border border-line text-cream font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="refresh-cw" class="w-4 h-4 text-amberwarm"></i>
+                Teks Baru
+              </button>
+            </div>
           </div>
 
           <!-- Step 2: Generate Ide Jadi Video Latar (Prompt Google Flow/Veo + Upload Video Latar) -->
@@ -1102,17 +1121,21 @@
       const tag = document.getElementById('activeAiTag');
       const btnText = document.getElementById('composeBtnText');
       if (connected) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        label.textContent = 'Gemini Aktif';
-        tag.textContent = 'Gemini Aktif';
-        tag.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0';
-        btnText.textContent = 'Siapkan dengan Gemini';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        if (label) label.textContent = 'Gemini Aktif';
+        if (tag) {
+          tag.textContent = 'Gemini Aktif';
+          tag.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0';
+        }
+        if (btnText) btnText.textContent = 'Siapkan dengan Gemini';
       } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        label.textContent = 'Sambungkan Gemini';
-        tag.textContent = 'Mode Lokal';
-        tag.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-surface2 text-slate-300 border border-line whitespace-nowrap shrink-0';
-        btnText.textContent = 'Siapkan Kata & Latar';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        if (label) label.textContent = 'Sambungkan Gemini';
+        if (tag) {
+          tag.textContent = 'Mode Lokal';
+          tag.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-surface2 text-slate-300 border border-line whitespace-nowrap shrink-0';
+        }
+        if (btnText) btnText.textContent = 'Siapkan Kata & Latar';
       }
     }
 
@@ -2411,6 +2434,13 @@ Kembalikan HANYA JSON valid dengan format persis seperti ini:
       const item = SERIES_MASTER_PLAN.find(x => x.id === id);
       if (!item) return;
 
+      if (state.activeSeriesId && state.activeSeriesId !== item.id && state.customAudioBuffer) {
+        state.customAudioBuffer = null;
+        const cb = document.getElementById('customAudioBadge'); if (cb) cb.classList.add('hidden');
+        const wb = document.getElementById('downloadTtsWavBtn'); if (wb) wb.classList.add('hidden');
+        const se = document.getElementById('geminiTtsStatus');
+        if (se) se.innerHTML = `Naskah <strong>${esc(item.id)}</strong> dimuat. Tekan <strong>Buat Suara AI</strong> untuk narasi baru.`;
+      }
       state.activeSeriesId = item.id;
       state.format = item.studioFormat || 'aesthetic';
       applyRatio(item.ratio);
@@ -2739,6 +2769,12 @@ Kembalikan HANYA JSON valid dengan format persis seperti ini:
         if (badgeEl) badgeEl.classList.remove('hidden');
         if (wavBtn) wavBtn.classList.remove('hidden');
 
+        // Turn off browser TTS so it doesn't speak over Gemini TTS
+        state.ttsPreview = false;
+        if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        const avt = document.getElementById('autoVoiceToggle'); if (avt) avt.checked = false;
+        const mtt = document.getElementById('ttsPreviewToggle'); if (mtt) mtt.checked = false;
+
         // Auto-turn on preview audio so user hears it immediately
         state.audioPreviewOn = true;
         audioEngine.start(state.audioPreset, { toSpeakers: true });
@@ -2969,7 +3005,16 @@ Kembalikan HANYA JSON valid dengan format persis seperti ini:
         } catch (err) { showToast('Format audio tidak didukung browser.', 'error'); }
       });
       document.getElementById('clearCustomAudioBtn').addEventListener('click', () => {
-        state.customAudioBuffer = null; document.getElementById('customAudioBadge').classList.add('hidden');
+        state.customAudioBuffer = null;
+        if (state.lastTtsWavUrl) { try { URL.revokeObjectURL(state.lastTtsWavUrl); } catch (e) {} state.lastTtsWavUrl = null; }
+        const badge = document.getElementById('customAudioBadge'); if (badge) badge.classList.add('hidden');
+        const wavBtn = document.getElementById('downloadTtsWavBtn'); if (wavBtn) wavBtn.classList.add('hidden');
+        const statusEl = document.getElementById('geminiTtsStatus');
+        if (statusEl) statusEl.innerHTML = 'Audio dihapus. Tekan <strong>Buat Suara AI</strong> atau <strong>Rekam VO</strong> untuk membuat narasi baru.';
+        audioEngine.stop();
+        state.audioPreviewOn = false;
+        const apb = document.getElementById('audioPreviewBtn');
+        if (apb) { apb.innerHTML = '<i data-lucide="volume-x" class="w-3.5 h-3.5"></i>'; if (window.lucide) lucide.createIcons(); }
       });
 
       // Player & Export
@@ -2978,7 +3023,13 @@ Kembalikan HANYA JSON valid dengan format persis seperti ini:
         document.getElementById('playPauseBtn').innerHTML = `<i data-lucide="${state.isPlaying ? 'pause' : 'play'}" class="w-3.5 h-3.5"></i>`;
         if (window.lucide) lucide.createIcons();
       });
-      document.getElementById('restartBtn').addEventListener('click', () => { state.currentTime = 0; state.lastSpokenSlide = -1; drawFrame(0); updateTimeLabels(); });
+      document.getElementById('restartBtn').addEventListener('click', () => {
+        state.currentTime = 0;
+        state.lastSpokenSlide = -1;
+        if (state.audioPreviewOn) { audioEngine.stop(); audioEngine.start(state.audioPreset, { toSpeakers: true }); }
+        drawFrame(0);
+        updateTimeLabels();
+      });
       document.getElementById('timelineScrubber').addEventListener('input', e => { state.currentTime = (Number(e.target.value) / 1000) * getTotalDuration(); drawFrame(state.currentTime); updateTimeLabels(); });
       document.getElementById('audioPreviewBtn').addEventListener('click', () => {
         state.audioPreviewOn = !state.audioPreviewOn;
