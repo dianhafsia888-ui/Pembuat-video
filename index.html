@@ -274,6 +274,46 @@
               </div>
             </div>
 
+            <!-- Quick Voiceover & Dynamic Motion Bar -->
+            <div class="rounded-xl bg-obsidian/65 border border-line p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="flex items-center gap-2 text-xs font-semibold text-cream cursor-pointer">
+                  <input id="autoVoiceToggle" type="checkbox" class="w-4 h-4 accent-amberwarm">
+                  <span>Bacakan Teks Otomatis (Suara)</span>
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <button id="testVoiceBtn" type="button"
+                    class="px-2.5 py-1 rounded-lg bg-surface2 hover:bg-[#252c3d] border border-line text-[11px] font-medium text-amberwarm flex items-center gap-1">
+                    <i data-lucide="volume-2" class="w-3 h-3"></i> Uji Suara
+                  </button>
+                  <button id="quickMicBtn" type="button"
+                    class="px-2.5 py-1 rounded-lg bg-surface2 hover:bg-[#252c3d] border border-line text-[11px] font-medium text-cream flex items-center gap-1">
+                    <i data-lucide="mic" class="w-3 h-3 text-rose-400"></i> <span id="quickMicLabel">Rekam VO</span>
+                  </button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <select id="voiceSelect" class="rounded-lg bg-surface2 border border-line text-[11px] text-cream px-2 py-1.5 outline-none">
+                  <option value="">Suara Bahasa Indonesia (Otomatis)</option>
+                </select>
+                <div class="flex items-center gap-2 rounded-lg bg-surface2 border border-line px-2 py-1">
+                  <span class="text-[10px] text-slate-400 shrink-0">Cepat</span>
+                  <input id="voiceRateSlider" type="range" min="0.75" max="1.30" step="0.05" value="0.95" class="flex-1">
+                  <span id="voiceRateVal" class="text-[10px] text-amberwarm font-semibold w-8 text-right">0.95x</span>
+                </div>
+                <select id="autoMotionSelect" class="rounded-lg bg-surface2 border border-line text-[11px] text-cream px-2 py-1.5 outline-none">
+                  <option value="dynamic_auto" selected>Gerak: Dinamis Otomatis</option>
+                  <option value="ken_burns">Gerak: Ken Burns Sinematik</option>
+                  <option value="zoom_in">Gerak: Zoom In Halus</option>
+                  <option value="pan_right">Gerak: Geser Kiri→Kanan</option>
+                  <option value="pan_left">Gerak: Geser Kanan→Kiri</option>
+                </select>
+              </div>
+              <p class="text-[10px] text-slate-400 leading-relaxed">
+                Suara otomatis membaca setiap slide saat pratinjau. Untuk suara yang <strong>langsung menyatu di file MP4</strong>, tekan <strong>Rekam VO</strong> (mic HP/laptop) atau unggah file audio di tab <em>Manual → Audio</em>.
+              </p>
+            </div>
+
             <!-- Main Generate Button -->
             <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
               <button id="autoComposeBtn" type="button"
@@ -405,8 +445,12 @@
               <div>
                 <label for="motionSelect" class="block text-xs text-slate-300 mb-1">Gerak Kamera</label>
                 <select id="motionSelect" class="w-full rounded-lg bg-surface2 border border-line text-xs text-cream px-2.5 py-2 outline-none">
+                  <option value="dynamic_auto" selected>Dinamis Otomatis (Tiap Slide Beda)</option>
+                  <option value="ken_burns">Ken Burns (Zoom + Geser)</option>
                   <option value="zoom_in">Slow Zoom In</option>
                   <option value="zoom_out">Slow Zoom Out</option>
+                  <option value="pan_right">Geser Kanan (Pan Right)</option>
+                  <option value="pan_left">Geser Kiri (Pan Left)</option>
                   <option value="pan_up">Slow Pan Up</option>
                   <option value="static">Diam (Static)</option>
                 </select>
@@ -550,10 +594,17 @@
               <span id="customAudioName" class="text-cream truncate">audio.mp3</span>
               <button id="clearCustomAudioBtn" type="button" class="text-rose-400 hover:text-rose-300 ml-2 shrink-0">Hapus</button>
             </div>
-            <label class="flex items-center justify-between p-3 rounded-xl bg-surface2/70 border border-line text-xs text-slate-200 cursor-pointer">
-              <span>Uji Voiceover Pratinjau (Bahasa Indonesia)</span>
-              <input id="ttsPreviewToggle" type="checkbox" class="w-4 h-4 accent-amberwarm">
-            </label>
+            <div class="p-3 rounded-xl bg-surface2/70 border border-line space-y-2">
+              <label class="flex items-center justify-between text-xs text-slate-200 cursor-pointer">
+                <span>Bacakan Teks Otomatis saat Pratinjau (Bahasa Indonesia)</span>
+                <input id="ttsPreviewToggle" type="checkbox" class="w-4 h-4 accent-amberwarm">
+              </label>
+              <div class="flex items-center gap-2 text-[11px]">
+                <span class="text-slate-400 shrink-0">Nada (Pitch)</span>
+                <input id="voicePitchSlider" type="range" min="0.8" max="1.2" step="0.05" value="1.0" class="flex-1">
+                <span id="voicePitchVal" class="text-amberwarm font-semibold w-8 text-right">1.0</span>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -946,7 +997,7 @@
       showDivider: true,
       showProgressBar: true,
       colorTone: 'moody-warm',
-      motion: 'zoom_in',
+      motion: 'dynamic_auto',
       particles: 'mist',
       transition: 'fade',
       overlayOpacity: 40,
@@ -954,6 +1005,9 @@
       audioPreset: 'rain',
       audioVolume: 0.65,
       ttsPreview: false,
+      voiceName: '',
+      voiceRate: 0.95,
+      voicePitch: 1.0,
       customAudioBuffer: null,
       customVideoBgActive: false,
       activeSeriesId: null,
@@ -1303,7 +1357,7 @@ Kembalikan HANYA JSON valid dengan format persis seperti ini:
       state.fontSize = fmt.fontSize;
       state.textPosition = fmt.position;
       state.colorTone = fmt.tone;
-      state.motion = fmt.motion;
+      state.motion = state.ratio === '4:5' ? 'static' : 'dynamic_auto';
       state.transition = fmt.transition;
       state.overlayOpacity = fmt.overlay;
       state.vignetteOpacity = fmt.vignette;
@@ -1496,14 +1550,29 @@ Kembalikan HANYA JSON valid dengan format persis seperti ini:
       return { index: 0, slide: state.slides[0], localT: 0, dur: 5 };
     }
 
-    function drawCoverMedia(media, iw, ih, w, h, motion, progress) {
+    const DYNAMIC_MOTIONS = ['zoom_in', 'pan_right', 'zoom_out', 'pan_left', 'pan_up', 'ken_burns'];
+    function resolveSlideMotion(motion, slideIndex) {
+      if (motion === 'dynamic_auto') return DYNAMIC_MOTIONS[slideIndex % DYNAMIC_MOTIONS.length];
+      return motion || 'zoom_in';
+    }
+
+    function drawCoverMedia(media, iw, ih, w, h, motion, progress, slideIndex = 0) {
       if (!media || !iw || !ih) { ctx.fillStyle = '#111622'; ctx.fillRect(0, 0, w, h); return; }
       const base = Math.max(w / iw, h / ih);
-      const ease = 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, progress)));
+      const m = resolveSlideMotion(motion, slideIndex);
+      const p = Math.min(1, Math.max(0, progress));
+      const ease = 0.5 - 0.5 * Math.cos(Math.PI * p);
       let sc = base, ox = 0, oy = 0;
-      if (motion === 'zoom_in') sc = base * (1.02 + 0.09 * ease);
-      else if (motion === 'zoom_out') sc = base * (1.11 - 0.09 * ease);
-      else if (motion === 'pan_up') { sc = base * 1.1; oy = (0.5 - ease) * h * 0.07; }
+      if (m === 'zoom_in') sc = base * (1.03 + 0.11 * ease);
+      else if (m === 'zoom_out') sc = base * (1.14 - 0.11 * ease);
+      else if (m === 'pan_up') { sc = base * 1.12; oy = (0.5 - ease) * h * 0.09; }
+      else if (m === 'pan_right') { sc = base * 1.14; ox = (ease - 0.5) * w * 0.11; }
+      else if (m === 'pan_left') { sc = base * 1.14; ox = (0.5 - ease) * w * 0.11; }
+      else if (m === 'ken_burns') {
+        sc = base * (1.06 + 0.10 * ease);
+        ox = (slideIndex % 2 === 0 ? 1 : -1) * (ease - 0.5) * w * 0.08;
+        oy = (0.5 - ease) * h * 0.06;
+      }
       const dw = iw * sc, dh = ih * sc;
       ctx.save();
       // Skip expensive ctx.filter during MP4 export if image is already pre-graded for smooth 30fps
@@ -1547,7 +1616,7 @@ Kembalikan HANYA JSON valid dengan format persis seperti ini:
         drawCoverMedia(bgVideoEl, bgVideoEl.videoWidth, bgVideoEl.videoHeight, w, h, 'static', p);
       } else {
         const img = (slide.customBgUrl && customImages[slide.customBgUrl]) || bgImages[slide.bgId] || bgImages.mountain;
-        drawCoverMedia(img, img ? img.naturalWidth : 0, img ? img.naturalHeight : 0, w, h, state.motion, p);
+        drawCoverMedia(img, img ? img.naturalWidth : 0, img ? img.naturalHeight : 0, w, h, forceStatic ? 'static' : state.motion, p, info.index);
       }
 
       ctx.fillStyle = `rgba(6,8,12,${state.overlayOpacity / 100})`;
@@ -1615,7 +1684,20 @@ Kembalikan HANYA JSON valid dengan format persis seperti ini:
         ctx.fillText('“', ax, startY - lineH * 0.95);
         ctx.restore();
       }
-      visLines.forEach((ln, idx) => ctx.fillText(ln, ax, startY + idx * lineH));
+      if (forceStatic) {
+        visLines.forEach((ln, idx) => ctx.fillText(ln, ax, startY + idx * lineH));
+      } else {
+        visLines.forEach((ln, idx) => {
+          const delay = idx * 0.14;
+          const lp = Math.max(0, Math.min(1, (info.localT - delay) / 0.55));
+          const le = 1 - Math.pow(1 - lp, 3);
+          const lineYOff = (1 - le) * 20;
+          ctx.save();
+          ctx.globalAlpha = alpha * le;
+          ctx.fillText(ln, ax, startY + idx * lineH + lineYOff);
+          ctx.restore();
+        });
+      }
 
       const afterY = startY + (fullLines.length - 1) * lineH + lineH * 0.78;
       if (state.showDivider) {
@@ -2089,6 +2171,7 @@ Kembalikan HANYA JSON valid dengan format persis seperti ini:
       document.getElementById('autoHandle').value = state.watermark;
       document.getElementById('colorToneSelect').value = state.colorTone;
       document.getElementById('motionSelect').value = state.motion;
+      const ams = document.getElementById('autoMotionSelect'); if (ams) ams.value = state.motion;
       document.getElementById('particlesSelect').value = state.particles;
       document.getElementById('transitionSelect').value = state.transition;
       document.getElementById('overlaySlider').value = state.overlayOpacity;
@@ -2126,12 +2209,7 @@ Kembalikan HANYA JSON valid dengan format persis seperti ini:
         const info = getSlideAtTime(state.currentTime);
         if (state.ttsPreview && info.index !== state.lastSpokenSlide && 'speechSynthesis' in window) {
           state.lastSpokenSlide = info.index;
-          try {
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(info.slide.text.replace(/\n/g, ' '));
-            u.lang = 'id-ID'; u.rate = 0.92;
-            window.speechSynthesis.speak(u);
-          } catch (e) {}
+          speakSlideText(info.slide.text);
         }
         drawFrame(state.currentTime);
         updateTimeLabels();
@@ -2316,12 +2394,12 @@ Kembalikan HANYA JSON valid dengan format persis seperti ini:
       state.fontSize = item.formatType === 'Carousel' ? 38 : fmt.fontSize;
       state.textPosition = item.formatType === 'Carousel' ? 'center' : fmt.position;
       state.colorTone = fmt.tone;
-      state.motion = item.formatType === 'Carousel' ? 'static' : fmt.motion;
-      state.particles = item.formatType === 'Carousel' ? 'none' : fmt.particles;
+      state.motion = item.formatType === 'Carousel' ? 'static' : 'dynamic_auto';
+      state.particles = item.formatType === 'Carousel' ? 'none' : (item.theme === 'rain' ? 'rain' : (item.theme === 'warm' ? 'embers' : 'mist'));
       state.transition = fmt.transition;
       state.overlayOpacity = item.formatType === 'Carousel' ? 52 : fmt.overlay;
       state.vignetteOpacity = fmt.vignette;
-      state.textAnim = item.formatType === 'Carousel' ? 'none' : fmt.textAnim;
+      state.textAnim = item.formatType === 'Carousel' ? 'none' : 'slide_up';
       state.caption = item.caption;
       state.videoPrompt = buildLocalVideoPrompt(item.topic, state.format);
       state.currentTime = 0;
@@ -2371,6 +2449,95 @@ Kembalikan HANYA JSON valid dengan format persis seperti ini:
         state.isPlaying = wasPlaying;
         drawFrame(state.currentTime, false);
         if (window.lucide) lucide.createIcons();
+      }
+    }
+
+
+    // =========================================================================
+    // 10. VOICEOVER (TTS PILIHAN SUARA & REKAM MIC LANGSUNG)
+    // =========================================================================
+    function populateVoiceList() {
+      const sel = document.getElementById('voiceSelect');
+      if (!sel || !('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return;
+      const idVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('id'));
+      const list = idVoices.length ? idVoices : voices.slice(0, 12);
+      const prev = state.voiceName || sel.value;
+      sel.innerHTML = '<option value="">Suara Indonesia (Otomatis)</option>' +
+        list.map(v => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+      if (prev && list.some(v => v.name === prev)) sel.value = prev;
+    }
+
+    function speakSlideText(rawText) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Browser ini belum mendukung pembaca teks otomatis.', 'info');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const clean = String(rawText || '').replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!clean) return;
+        const u = new SpeechSynthesisUtterance(clean);
+        const voices = window.speechSynthesis.getVoices() || [];
+        let chosen = null;
+        if (state.voiceName) chosen = voices.find(v => v.name === state.voiceName);
+        if (!chosen) chosen = voices.find(v => (v.lang || '').toLowerCase().startsWith('id'));
+        if (chosen) u.voice = chosen;
+        u.lang = chosen ? chosen.lang : 'id-ID';
+        u.rate = Math.max(0.75, Math.min(1.3, Number(state.voiceRate) || 0.95));
+        u.pitch = Math.max(0.8, Math.min(1.2, Number(state.voicePitch) || 1.0));
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    let micRecorder = null;
+    let micChunks = [];
+    let micStream = null;
+    let isMicRecording = false;
+
+    async function toggleMicVoiceover() {
+      const btn = document.getElementById('quickMicBtn');
+      const lbl = document.getElementById('quickMicLabel');
+      if (isMicRecording && micRecorder) {
+        micRecorder.stop();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Browser tidak mengizinkan rekaman mikrofon.', 'info');
+        return;
+      }
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        micChunks = [];
+        micRecorder = new MediaRecorder(micStream);
+        micRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) micChunks.push(e.data); };
+        micRecorder.onstop = async () => {
+          isMicRecording = false;
+          if (lbl) lbl.textContent = 'Rekam VO';
+          if (btn) btn.classList.remove('border-rose-500', 'bg-rose-950/50');
+          if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+          try {
+            const blob = new Blob(micChunks, { type: micRecorder.mimeType || 'audio/webm' });
+            const arr = await blob.arrayBuffer();
+            const decoded = await audioEngine.ensure().decodeAudioData(arr);
+            state.customAudioBuffer = decoded;
+            const nameEl = document.getElementById('customAudioName');
+            const badgeEl = document.getElementById('customAudioBadge');
+            if (nameEl) nameEl.textContent = `Rekaman VO (${decoded.duration.toFixed(1)} dtk)`;
+            if (badgeEl) badgeEl.classList.remove('hidden');
+            showToast('Rekaman suara siap! Otomatis digabung saat Generate MP4.', 'success');
+          } catch (err) {
+            showToast('Gagal memproses rekaman audio. Coba upload file MP3/WAV.', 'info');
+          }
+        };
+        micRecorder.start();
+        isMicRecording = true;
+        if (lbl) lbl.textContent = 'Stop VO';
+        if (btn) btn.classList.add('border-rose-500', 'bg-rose-950/50');
+        showToast('Merekam suara... Bacakan teks slide, lalu tekan Stop VO.', 'info');
+      } catch (err) {
+        showToast('Izin mikrofon ditolak atau tidak tersedia.', 'info');
       }
     }
 
@@ -2518,7 +2685,41 @@ Kembalikan HANYA JSON valid dengan format persis seperti ini:
       // Audio
       document.getElementById('audioPresetSelect').addEventListener('change', e => { state.audioPreset = e.target.value; if (state.audioPreviewOn) audioEngine.start(state.audioPreset, { toSpeakers: true }); });
       document.getElementById('audioVolSlider').addEventListener('input', e => { state.audioVolume = Number(e.target.value) / 100; document.getElementById('audioVolVal').textContent = e.target.value + '%'; audioEngine.setVolume(state.audioVolume); });
-      document.getElementById('ttsPreviewToggle').addEventListener('change', e => { state.ttsPreview = e.target.checked; if (!e.target.checked && window.speechSynthesis) try { window.speechSynthesis.cancel(); } catch (err) {} });
+      document.getElementById('ttsPreviewToggle').addEventListener('change', e => {
+        state.ttsPreview = e.target.checked;
+        const av = document.getElementById('autoVoiceToggle'); if (av) av.checked = e.target.checked;
+        if (!e.target.checked && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+        else if (state.slides.length) { state.lastSpokenSlide = -1; }
+      });
+      document.getElementById('autoVoiceToggle').addEventListener('change', e => {
+        state.ttsPreview = e.target.checked;
+        const mt = document.getElementById('ttsPreviewToggle'); if (mt) mt.checked = e.target.checked;
+        if (!e.target.checked && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+        else if (state.slides.length) { state.lastSpokenSlide = 0; speakSlideText(state.slides[0].text); }
+      });
+      document.getElementById('voiceSelect').addEventListener('change', e => { state.voiceName = e.target.value; });
+      document.getElementById('voiceRateSlider').addEventListener('input', e => {
+        state.voiceRate = Number(e.target.value);
+        document.getElementById('voiceRateVal').textContent = state.voiceRate.toFixed(2).replace(/0$/, '') + 'x';
+      });
+      document.getElementById('voicePitchSlider').addEventListener('input', e => {
+        state.voicePitch = Number(e.target.value);
+        document.getElementById('voicePitchVal').textContent = state.voicePitch.toFixed(2).replace(/\.?0+$/, '');
+      });
+      document.getElementById('testVoiceBtn').addEventListener('click', () => {
+        const info = getSlideAtTime(state.currentTime);
+        speakSlideText((info && info.slide ? info.slide.text : '') || 'Halo, ini uji suara narator KataLatar.');
+      });
+      document.getElementById('quickMicBtn').addEventListener('click', toggleMicVoiceover);
+      document.getElementById('autoMotionSelect').addEventListener('change', e => {
+        state.motion = e.target.value;
+        document.getElementById('motionSelect').value = e.target.value;
+        drawFrame(state.currentTime);
+      });
+      if ('speechSynthesis' in window) {
+        populateVoiceList();
+        window.speechSynthesis.onvoiceschanged = populateVoiceList;
+      }
       document.getElementById('customAudioInput').addEventListener('change', async e => {
         const f = e.target.files && e.target.files[0]; if (!f) return;
         try {
