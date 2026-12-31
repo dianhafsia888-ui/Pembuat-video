@@ -1,4 +1,4 @@
-const CACHE_NAME = 'katalatar-v6';
+const CACHE_NAME = 'katalatar-v7';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
