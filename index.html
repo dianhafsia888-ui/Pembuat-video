@@ -274,63 +274,110 @@
               </div>
             </div>
 
-            <!-- Quick Voiceover & Dynamic Motion Bar -->
-            <div class="rounded-xl bg-obsidian/65 border border-line p-3 space-y-2.5">
+            <!-- Quick Voiceover (Gemini 3.8 Flash TTS + Browser/Mic) & Dynamic Motion Bar -->
+            <div class="rounded-xl bg-obsidian/70 border border-amberwarm/30 p-3.5 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="flex items-center gap-2 text-xs font-semibold text-cream cursor-pointer">
-                  <input id="autoVoiceToggle" type="checkbox" class="w-4 h-4 accent-amberwarm">
-                  <span>Bacakan Teks Otomatis (Suara)</span>
-                </label>
-                <div class="flex items-center gap-1.5">
-                  <button id="testVoiceBtn" type="button"
-                    class="px-2.5 py-1 rounded-lg bg-surface2 hover:bg-[#252c3d] border border-line text-[11px] font-medium text-amberwarm flex items-center gap-1">
-                    <i data-lucide="volume-2" class="w-3 h-3"></i> Uji Suara
-                  </button>
-                  <button id="quickMicBtn" type="button"
-                    class="px-2.5 py-1 rounded-lg bg-surface2 hover:bg-[#252c3d] border border-line text-[11px] font-medium text-cream flex items-center gap-1">
-                    <i data-lucide="mic" class="w-3 h-3 text-rose-400"></i> <span id="quickMicLabel">Rekam VO</span>
-                  </button>
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-amberwarm"></span>
+                  <span class="text-xs font-bold text-cream">Suara AI (Gemini 3.8 TTS) &amp; Gerak Dinamis</span>
+                </div>
+                <select id="geminiTtsModelSelect" class="rounded-lg bg-surface2 border border-line text-[10px] font-semibold text-amberwarm px-2 py-1 outline-none">
+                  <option value="gemini-3.8-flash-tts" selected>gemini-3.8-flash-tts (Studio)</option>
+                  <option value="gemini-3.8-flash-lite-tts">gemini-3.8-flash-lite-tts (Cepat)</option>
+                </select>
+              </div>
+
+              <!-- Prebuilt Voices & Style Prompt (ala Google AI Studio) -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label for="geminiVoiceSelect" class="block text-[10px] text-slate-400 mb-1">Karakter Suara (Google AI Studio)</label>
+                  <select id="geminiVoiceSelect" class="w-full rounded-lg bg-surface2 border border-line text-[11px] text-cream px-2.5 py-1.5 outline-none">
+                    <option value="Kore" selected>Kore — Tegas &amp; Jernih (Firm)</option>
+                    <option value="Sulafat">Sulafat — Hangat &amp; Ramah (Warm)</option>
+                    <option value="Zephyr">Zephyr — Cerah &amp; Bersahabat (Bright)</option>
+                    <option value="Puck">Puck — Ceria &amp; Berenergi (Upbeat)</option>
+                    <option value="Charon">Charon — Informatif &amp; Tenang</option>
+                    <option value="Aoede">Aoede — Santai &amp; Ringan (Breezy)</option>
+                    <option value="Vindemiatrix">Vindemiatrix — Halus &amp; Reflektif</option>
+                    <option value="Achernar">Achernar — Lembut &amp; Menenangkan</option>
+                    <option value="Enceladus">Enceladus — Berbisik Hangat</option>
+                    <option value="Schedar">Schedar — Stabil &amp; Tenang</option>
+                    <option value="Algieba">Algieba — Mulus &amp; Elegan</option>
+                    <option value="Despina">Despina — Lembut &amp; Mengalir</option>
+                    <option value="Callirrhoe">Callirrhoe — Santai &amp; Natural</option>
+                    <option value="Orus">Orus — Mantap &amp; Dewasa</option>
+                    <option value="Fenrir">Fenrir — Antusias &amp; Kuat</option>
+                    <option value="Leda">Leda — Muda &amp; Segar</option>
+                    <option value="Autonoe">Autonoe — Jernih &amp; Positif</option>
+                    <option value="Erinome">Erinome — Bersih &amp; Jelas</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="geminiStylePreset" class="block text-[10px] text-slate-400 mb-1">Gaya Membaca (Style Preset)</label>
+                  <select id="geminiStylePreset" class="w-full rounded-lg bg-surface2 border border-line text-[11px] text-cream px-2.5 py-1.5 outline-none">
+                    <option value="warm, calm, reflective, and honest like a close friend talking quietly at night with gentle natural pauses">Hangat, Tenang &amp; Reflektif</option>
+                    <option value="clear, concise, friendly, and well-paced like a practical tutor explaining something useful">Jelas, Lugas &amp; Edukatif</option>
+                    <option value="soft, empathetic, unhurried, and soothing with gentle breathing pauses">Lembut, Empatik &amp; Menenangkan</option>
+                    <option value="lightly upbeat, steady, grounded, and encouraging without shouting">Semangat Halus &amp; Optimis</option>
+                    <option value="casual, relatable, conversational Indonesian storytelling style">Santai &amp; Relatable (POV)</option>
+                  </select>
                 </div>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <select id="voiceSelect" class="rounded-lg bg-surface2 border border-line text-[11px] text-cream px-2 py-1.5 outline-none">
-                  <option value="">Suara Bahasa Indonesia (Otomatis)</option>
-                </select>
-                <div class="flex items-center gap-2 rounded-lg bg-surface2 border border-line px-2 py-1">
-                  <span class="text-[10px] text-slate-400 shrink-0">Cepat</span>
-                  <input id="voiceRateSlider" type="range" min="0.75" max="1.30" step="0.05" value="0.95" class="flex-1">
-                  <span id="voiceRateVal" class="text-[10px] text-amberwarm font-semibold w-8 text-right">0.95x</span>
-                </div>
+
+              <div>
+                <input id="geminiStyleInput" type="text"
+                  value="warm, calm, reflective, and honest like a close friend talking quietly at night with gentle natural pauses"
+                  placeholder="Atau ketik gaya baca bebas (bahasa Indonesia / Inggris)..."
+                  class="w-full rounded-lg bg-surface2 border border-line focus:border-amberwarm/70 text-[11px] text-cream px-2.5 py-1.5 outline-none">
+              </div>
+
+              <!-- Main Action Buttons for Gemini TTS + Mic + Motion -->
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="generateGeminiTtsBtn" type="button"
+                  class="flex-1 min-w-[165px] py-2 px-3 rounded-xl bg-amberwarm/90 hover:bg-amberwarm text-obsidian text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+                  <i data-lucide="audio-waveform" class="w-3.5 h-3.5"></i>
+                  <span id="geminiTtsBtnLabel">Buat Suara AI (Menyatu MP4)</span>
+                </button>
+                <button id="downloadTtsWavBtn" type="button"
+                  class="hidden py-2 px-2.5 rounded-xl bg-surface2 hover:bg-[#252c3d] border border-emerald-500/40 text-emerald-300 text-[11px] font-semibold flex items-center gap-1">
+                  <i data-lucide="download" class="w-3 h-3"></i> WAV
+                </button>
+                <button id="quickMicBtn" type="button"
+                  class="py-2 px-2.5 rounded-xl bg-surface2 hover:bg-[#252c3d] border border-line text-[11px] font-medium text-cream flex items-center gap-1">
+                  <i data-lucide="mic" class="w-3 h-3 text-rose-400"></i> <span id="quickMicLabel">Rekam VO</span>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
                 <select id="autoMotionSelect" class="rounded-lg bg-surface2 border border-line text-[11px] text-cream px-2 py-1.5 outline-none">
-                  <option value="dynamic_auto" selected>Gerak: Dinamis Otomatis</option>
+                  <option value="dynamic_auto" selected>Gerak: Dinamis Otomatis (Tiap Slide Beda)</option>
                   <option value="ken_burns">Gerak: Ken Burns Sinematik</option>
                   <option value="zoom_in">Gerak: Zoom In Halus</option>
                   <option value="pan_right">Gerak: Geser Kiri→Kanan</option>
                   <option value="pan_left">Gerak: Geser Kanan→Kiri</option>
                 </select>
+                <div class="flex items-center justify-between gap-2 rounded-lg bg-surface2/70 border border-line px-2 py-1">
+                  <label class="flex items-center gap-1.5 text-[10px] text-slate-300 cursor-pointer shrink-0">
+                    <input id="autoVoiceToggle" type="checkbox" class="w-3.5 h-3.5 accent-amberwarm">
+                    Suara Browser
+                  </label>
+                  <button id="testVoiceBtn" type="button"
+                    class="px-2 py-0.5 rounded bg-obsidian/70 border border-line text-[10px] text-amberwarm hover:text-cream">
+                    Uji
+                  </button>
+                </div>
               </div>
-              <p class="text-[10px] text-slate-400 leading-relaxed">
-                Suara otomatis membaca setiap slide saat pratinjau. Untuk suara yang <strong>langsung menyatu di file MP4</strong>, tekan <strong>Rekam VO</strong> (mic HP/laptop) atau unggah file audio di tab <em>Manual → Audio</em>.
-              </p>
-            </div>
 
-            <!-- Main Generate Button -->
-            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
-              <button id="autoComposeBtn" type="button"
-                class="flex-1 py-3 px-4 rounded-xl bg-amberwarm hover:bg-[#f0b76d] active:scale-[0.99] text-obsidian font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-amberwarm/20">
-                <i data-lucide="sparkles" class="w-4 h-4"></i>
-                <span id="composeBtnText">Siapkan Kata &amp; Latar</span>
-              </button>
-              <button id="autoNewBgBtn" type="button"
-                class="py-3 px-4 rounded-xl bg-surface2 hover:bg-[#252c3d] border border-line text-cream font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors">
-                <i data-lucide="image-plus" class="w-4 h-4 text-amberwarm"></i>
-                Latar Baru
-              </button>
-              <button id="autoNewTextBtn" type="button"
-                class="py-3 px-4 rounded-xl bg-surface2 hover:bg-[#252c3d] border border-line text-cream font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors">
-                <i data-lucide="refresh-cw" class="w-4 h-4 text-amberwarm"></i>
-                Teks Baru
-              </button>
+              <!-- Keep hidden/synced controls for existing browser TTS selectors -->
+              <div class="hidden">
+                <select id="voiceSelect"><option value="">Auto</option></select>
+                <input id="voiceRateSlider" type="range" min="0.75" max="1.30" step="0.05" value="0.95">
+                <span id="voiceRateVal">0.95x</span>
+              </div>
+
+              <p id="geminiTtsStatus" class="text-[10px] text-slate-400 leading-relaxed">
+                Pakai <strong>Buat Suara AI</strong> agar suara ekspresif (Kore, Sulafat, Zephyr, dll.) otomatis disinkronkan ke durasi slide dan <strong>langsung menyatu di file MP4</strong>. Wajib sudah sambungkan Gemini API Key di pojok kanan atas.
+              </p>
             </div>
           </div>
 
@@ -1008,6 +1055,10 @@
       voiceName: '',
       voiceRate: 0.95,
       voicePitch: 1.0,
+      geminiTtsModel: 'gemini-3.8-flash-tts',
+      geminiVoiceName: 'Kore',
+      geminiStylePrompt: 'warm, calm, reflective, and honest like a close friend talking quietly at night with gentle natural pauses',
+      lastTtsWavUrl: null,
       customAudioBuffer: null,
       customVideoBgActive: false,
       activeSeriesId: null,
@@ -2541,6 +2592,178 @@ Kembalikan HANYA JSON valid dengan format persis seperti ini:
       }
     }
 
+
+    // =========================================================================
+    // 11. GEMINI 3.8 FLASH TTS (STYLE PROMPT + PREBUILT VOICES -> WAV -> MP4)
+    // =========================================================================
+    function base64ToBytes(b64) {
+      const bin = atob(b64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    function wrapPcmAsWav(pcmBytes, sampleRate = 24000, channels = 1, bitsPerSample = 16) {
+      const byteRate = sampleRate * channels * (bitsPerSample / 8);
+      const blockAlign = channels * (bitsPerSample / 8);
+      const buf = new ArrayBuffer(44 + pcmBytes.length);
+      const view = new DataView(buf);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + pcmBytes.length, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, channels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeStr(36, 'data');
+      view.setUint32(40, pcmBytes.length, true);
+      new Uint8Array(buf, 44).set(pcmBytes);
+      return new Uint8Array(buf);
+    }
+
+    function parseSampleRate(mime) {
+      const m = String(mime || '').match(/rate=(\d+)/i);
+      return m ? parseInt(m[1], 10) : 24000;
+    }
+
+    async function callGeminiTTS() {
+      if (!state.geminiKey || state.geminiKey.trim().length < 10) {
+        showToast('Sambungkan Gemini API Key dulu di pojok kanan atas.', 'info');
+        const m = document.getElementById('geminiModal');
+        if (m) m.classList.remove('hidden');
+        return;
+      }
+      if (!state.slides.length) {
+        showToast('Belum ada slide teks untuk dibacakan.', 'info');
+        return;
+      }
+
+      const model = document.getElementById('geminiTtsModelSelect').value || 'gemini-3.8-flash-tts';
+      const voiceName = document.getElementById('geminiVoiceSelect').value || 'Kore';
+      const stylePrompt = (document.getElementById('geminiStyleInput').value || '').trim();
+      const transcript = state.slides
+        .map(s => String(s.text || '').replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim())
+        .filter(Boolean)
+        .join(' <short pause> ');
+
+      const btn = document.getElementById('generateGeminiTtsBtn');
+      const lbl = document.getElementById('geminiTtsBtnLabel');
+      const statusEl = document.getElementById('geminiTtsStatus');
+      const wavBtn = document.getElementById('downloadTtsWavBtn');
+
+      btn.disabled = true;
+      lbl.textContent = `Merender suara ${voiceName}...`;
+      if (statusEl) statusEl.innerHTML = `Mengirim naskah ke <strong>${esc(model)}</strong> dengan suara <strong>${esc(voiceName)}</strong>...`;
+
+      try {
+        const partObj = { text: transcript };
+        if (stylePrompt) partObj.speechMetadata = { style: stylePrompt };
+
+        const payload = {
+          contents: [{ parts: [partObj] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName }
+              }
+            }
+          }
+        };
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiKey.trim())}`;
+        let res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        // Graceful fallback if account only exposes preview model
+        if (!res.ok && model.includes('3.8')) {
+          const fallbackPayload = {
+            contents: [{ parts: [{ text: stylePrompt ? `Read in this style (${stylePrompt}): ${transcript}` : transcript }] }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
+            }
+          };
+          const fbUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(state.geminiKey.trim())}`;
+          const fbRes = await fetch(fbUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(fallbackPayload)
+          });
+          if (fbRes.ok) res = fbRes;
+        }
+
+        if (!res.ok) {
+          const errTxt = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errTxt.slice(0, 140)}`);
+        }
+
+        const data = await res.json();
+        const inlinePart = (data?.candidates?.[0]?.content?.parts || []).find(p => p.inlineData && p.inlineData.data);
+        if (!inlinePart) throw new Error('Respon Gemini tidak berisi data audio.');
+
+        const mime = inlinePart.inlineData.mimeType || 'audio/wav';
+        let bytes = base64ToBytes(inlinePart.inlineData.data);
+        const isWav = bytes.length >= 4 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46;
+        if (!isWav) {
+          bytes = wrapPcmAsWav(bytes, parseSampleRate(mime), 1, 16);
+        }
+
+        const wavBlob = new Blob([bytes], { type: 'audio/wav' });
+        if (state.lastTtsWavUrl) { try { URL.revokeObjectURL(state.lastTtsWavUrl); } catch (e) {} }
+        state.lastTtsWavUrl = URL.createObjectURL(wavBlob);
+
+        const decoded = await audioEngine.ensure().decodeAudioData(bytes.buffer.slice(0));
+        state.customAudioBuffer = decoded;
+
+        // Auto-sync slide durations proportionally to narration length
+        const totalWords = state.slides.reduce((acc, s) => acc + Math.max(1, String(s.text || '').split(/\s+/).length), 0);
+        const targetDur = Math.max(decoded.duration + 0.6, state.slides.length * 2.5);
+        state.slides.forEach(s => {
+          const wc = Math.max(1, String(s.text || '').split(/\s+/).length);
+          s.duration = Math.max(2.0, +((wc / totalWords) * targetDur).toFixed(1));
+        });
+
+        const nameEl = document.getElementById('customAudioName');
+        const badgeEl = document.getElementById('customAudioBadge');
+        if (nameEl) nameEl.textContent = `Gemini TTS • ${voiceName} (${decoded.duration.toFixed(1)} dtk)`;
+        if (badgeEl) badgeEl.classList.remove('hidden');
+        if (wavBtn) wavBtn.classList.remove('hidden');
+
+        // Auto-turn on preview audio so user hears it immediately
+        state.audioPreviewOn = true;
+        audioEngine.start(state.audioPreset, { toSpeakers: true });
+        document.getElementById('audioPreviewBtn').innerHTML = '<i data-lucide="volume-2" class="w-3.5 h-3.5 text-amberwarm"></i>';
+
+        state.currentTime = 0;
+        renderStoryboardAuto();
+        renderManualSlides();
+        updateTimeLabels();
+        drawFrame(0);
+
+        if (statusEl) {
+          statusEl.innerHTML = `<span class="text-emerald-300 font-semibold">Suara ${esc(voiceName)} siap (${decoded.duration.toFixed(1)} dtk)!</span> Durasi slide otomatis disesuaikan. Tekan <strong>3. Generate Video Siap Upload</strong> untuk menggabung ke MP4.`;
+        }
+        showToast(`Suara ${voiceName} berhasil dibuat & disinkronkan!`, 'success');
+      } catch (err) {
+        if (statusEl) statusEl.innerHTML = `<span class="text-rose-300">Gagal membuat suara AI:</span> ${esc(err.message)}`;
+        showToast('Gagal membuat suara Gemini TTS. Cek API key atau coba model Lite.', 'info');
+      } finally {
+        btn.disabled = false;
+        lbl.textContent = 'Buat Suara AI (Menyatu MP4)';
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
     // =========================================================================
     // 8. EVENT BINDINGS
     // =========================================================================
@@ -2711,6 +2934,21 @@ Kembalikan HANYA JSON valid dengan format persis seperti ini:
         speakSlideText((info && info.slide ? info.slide.text : '') || 'Halo, ini uji suara narator KataLatar.');
       });
       document.getElementById('quickMicBtn').addEventListener('click', toggleMicVoiceover);
+      document.getElementById('geminiTtsModelSelect').addEventListener('change', e => { state.geminiTtsModel = e.target.value; });
+      document.getElementById('geminiVoiceSelect').addEventListener('change', e => { state.geminiVoiceName = e.target.value; });
+      document.getElementById('geminiStylePreset').addEventListener('change', e => {
+        state.geminiStylePrompt = e.target.value;
+        document.getElementById('geminiStyleInput').value = e.target.value;
+      });
+      document.getElementById('geminiStyleInput').addEventListener('input', e => { state.geminiStylePrompt = e.target.value; });
+      document.getElementById('generateGeminiTtsBtn').addEventListener('click', callGeminiTTS);
+      document.getElementById('downloadTtsWavBtn').addEventListener('click', () => {
+        if (!state.lastTtsWavUrl) return;
+        const a = document.createElement('a');
+        a.href = state.lastTtsWavUrl;
+        a.download = `vo-${(state.activeSeriesId || state.geminiVoiceName).toLowerCase()}.wav`;
+        a.click();
+      });
       document.getElementById('autoMotionSelect').addEventListener('change', e => {
         state.motion = e.target.value;
         document.getElementById('motionSelect').value = e.target.value;
