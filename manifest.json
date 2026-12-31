@@ -1,0 +1,26 @@
+{
+  "name": "KataLatar — Studio Video Quote Aesthetic",
+  "short_name": "KataLatar",
+  "description": "Pembuat video Quote Aesthetic, Motivational Reel, Stoic, Story WA & Faceless dengan Bank 100 Latar Realistis dan Gemini AI.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
